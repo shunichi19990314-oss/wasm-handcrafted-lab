@@ -1,0 +1,1 @@
+{"description":"Hand-assemble real WebAssembly modules in the browser — no toolchain, no compiler, just LEB128 and opcodes.","name":"wasm-handcrafted-lab","private":true,"scripts":{"test":"node --test tests/*.test.js"},"version":"1.0.0"}
