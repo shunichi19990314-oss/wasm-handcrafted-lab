@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasm Handcrafted Lab — Build WebAssembly by hand, in the browser</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🧩 Wasm Handcrafted Lab</h1>
+    <p class="tagline" data-en="Real WebAssembly modules, assembled byte by byte in pure JavaScript. No toolchain. No Rust. No build step." data-ja="純粋なJavaScriptでバイト単位に手組みした、本物のWebAssemblyモジュール。ツールチェーン不要、Rust不要、ビルド不要。">Real WebAssembly modules, assembled byte by byte in pure JavaScript. No toolchain. No Rust. No build step.</p>
+    <div class="topbar">
+      <span id="supportBadge" class="badge">Checking WebAssembly support…</span>
+      <button id="langToggle" type="button">日本語</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" id="playground">
+    <h2 data-en="1 · Playground — call the hand-built functions" data-ja="1 · プレイグラウンド — 手組み関数の呼び出し">1 · Playground — call the hand-built functions</h2>
+    <p data-en="These functions do not come from a compiler. wasm.js writes their bytes (LEB128, sections, opcodes) and the browser instantiates them on the spot. Every result is cross-checked against a pure-JS reference." data-ja="これらの関数はコンパイラ製ではありません。wasm.js がバイト列（LEB128・セクション・オペコード）を書き、ブラウザがその場でインスタンス化します。結果はすべて純粋なJS実装と照合されます。">These functions do not come from a compiler. wasm.js writes their bytes (LEB128, sections, opcodes) and the browser instantiates them on the spot. Every result is cross-checked against a pure-JS reference.</p>
+    <div class="grid">
+      <div class="panel">
+        <h3>add(a, b)</h3>
+        <label>a <input id="addA" type="number" value="40"></label>
+        <label>b <input id="addB" type="number" value="2"></label>
+        <button id="runAdd" type="button">Run add</button>
+        <p class="out" id="addOut">—</p>
+      </div>
+      <div class="panel">
+        <h3>fib(n)</h3>
+        <label>n <input id="fibN" type="number" value="30" min="0" max="45"></label>
+        <button id="runFib" type="button">Run fib(30) — JS vs Wasm</button>
+        <p class="out" id="fibOut">—</p>
+      </div>
+    </div>
+    <p id="buildStatus" class="status">Building module…</p>
+  </section>
+
+  <section class="card" id="mandelbrot">
+    <h2 data-en="2 · Mandelbrot — f64 math, rendered twice" data-ja="2 · マンデルブロ集合 — f64演算を2回描画">2 · Mandelbrot — f64 math, rendered twice</h2>
+    <p data-en="The same escape-time loop runs once in JavaScript and once in hand-built Wasm (f64 arithmetic, block/loop/br_if). Compare the timings — and the pixels, which must be identical." data-ja="同じ脱出時間ループをJavaScriptと手組みWasm（f64演算・block/loop/br_if）で実行します。時間とピクセル（同一になるはず）を比較できます。">The same escape-time loop runs once in JavaScript and once in hand-built Wasm (f64 arithmetic, block/loop/br_if). Compare the timings — and the pixels, which must be identical.</p>
+    <div class="controls">
+      <label>Max iterations <input id="maxIter" type="number" value="100" min="10" max="500"></label>
+      <button id="renderJs" type="button">Render with JS</button>
+      <button id="renderWasm" type="button">Render with Wasm</button>
+      <button id="renderBoth" type="button">Render both &amp; compare</button>
+    </div>
+    <div class="canvases">
+      <figure><canvas id="canvasJs" width="360" height="240"></canvas><figcaption>JavaScript</figcaption></figure>
+      <figure><canvas id="canvasWasm" width="360" height="240"></canvas><figcaption>WebAssembly (hand-built)</figcaption></figure>
+    </div>
+    <p class="out" id="mandelOut">—</p>
+  </section>
+
+  <section class="card" id="memory">
+    <h2 data-en="3 · Memory lab — pass an array through linear memory" data-ja="3 · メモリラボ — 線形メモリ経由で配列を渡す">3 · Memory lab — pass an array through linear memory</h2>
+    <p data-en="A random Float32 array is written into the module's exported linear memory, then the Wasm sum() reads it back with f32.load. No copies through JS — the module reads the same bytes you wrote." data-ja="ランダムなFloat32配列をモジュールの線形メモリに書き込み、Wasmのsum()がf32.loadで読み取ります。JS経由のコピーはありません。">A random Float32 array is written into the module's exported linear memory, then the Wasm sum() reads it back with f32.load. No copies through JS — the module reads the same bytes you wrote.</p>
+    <div class="controls">
+      <label>Length <input id="sumLen" type="number" value="1024" min="1" max="100000"></label>
+      <button id="runSum" type="button">Generate &amp; sum</button>
+    </div>
+    <p class="out" id="sumOut">—</p>
+  </section>
+
+  <section class="card" id="inspector">
+    <h2 data-en="4 · Inspector — look inside the module you just built" data-ja="4 · インスペクタ — 作ったモジュールの中身を見る">4 · Inspector — look inside the module you just built</h2>
+    <p data-en="The inspector parses the binary back: sections, sizes, and exports. Below it, the raw bytes as a hex dump — the first four bytes are the magic 00 61 73 6d (\\0asm)." data-ja="インスペクタがバイナリを解析し直します：セクション・サイズ・エクスポート。下は生バイトのhexダンプ。先頭4バイトはマジック 00 61 73 6d（\\0asm）です。">The inspector parses the binary back: sections, sizes, and exports. Below it, the raw bytes as a hex dump — the first four bytes are the magic 00 61 73 6d (\0asm).</p>
+    <p class="out" id="inspectOut">—</p>
+    <pre id="hexOut" class="hex">—</pre>
+  </section>
+
+  <section class="card" id="howto">
+    <h2 data-en="How it works" data-ja="仕組み">How it works</h2>
+    <ol>
+      <li data-en="wasm.js encodes integers with LEB128 (uleb/sleb), doubles with DataView, and sections with a tiny Writer class." data-ja="wasm.js は整数をLEB128（uleb/sleb）で、倍精度小数をDataViewで、セクションを小さなWriterクラスでエンコードします。">wasm.js encodes integers with LEB128 (uleb/sleb), doubles with DataView, and sections with a tiny Writer class.</li>
+      <li data-en="Each function body is emitted opcode by opcode — local.get, i32.add, block/loop/br_if, f64.mul, f32.load — exactly like a compiler backend would, only by hand." data-ja="各関数本体はオペコード単位で生成します（local.get、i32.add、block/loop/br_if、f64.mul、f32.loadなど）。コンパイラのバックエンドと同じことを手作業でやっています。">Each function body is emitted opcode by opcode — local.get, i32.add, block/loop/br_if, f64.mul, f32.load — exactly like a compiler backend would, only by hand.</li>
+      <li data-en="WebAssembly.instantiate() validates the bytes. If validation ever fails, the demo says so instead of going blank — and the JS references keep working." data-ja="WebAssembly.instantiate() がバイト列を検証します。検証に失敗しても画面は真っ白にならず、JS実装が動き続けます。">WebAssembly.instantiate() validates the bytes. If validation ever fails, the demo says so instead of going blank — and the JS references keep working.</li>
+      <li data-en="Run the tests: npm test (node --test, 14 tests — LEB128 round-trips, instantiation, wasm-vs-JS equality for every export, inspector parsing)." data-ja="テストの実行：npm test（node --test、14件。LEB128の往復、インスタンス化、wasmとJSの一致、インスペクタ解析）。">Run the tests: npm test (node --test, 14 tests — LEB128 round-trips, instantiation, wasm-vs-JS equality for every export, inspector parsing).</li>
+    </ol>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Wasm Handcrafted Lab · MIT License · <a href="https://github.com/shunichi19990314-oss/wasm-handcrafted-lab">GitHub</a></p>
+</footer>
+
+<script src="wasm.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
